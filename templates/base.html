@@ -1,0 +1,177 @@
+<!doctype html>
+{# Базова оболонка: навігація, верхня панель, сповіщення та системні повідомлення. #}
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Carrot Changer{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    {% if session.get('user_id') %}
+    <div class="app-layout">
+      <aside class="sidebar">
+        <a class="brand" href="{{ url_for('main.home') }}"
+          ><span class="brand-carrot">🥕</span
+          ><span>Carrot<br />Changer</span></a
+        >
+        <nav class="side-nav">
+            <a
+              class="{{ 'active' if request.endpoint == 'main.home' else '' }}"
+              href="{{ url_for('main.home') }}"
+            >
+              <img
+                src="{{ url_for('static', filename='images/icons/home.png') }}"
+                alt=""
+              />
+              Головна
+            </a>
+
+            <a
+              class="{{ 'active' if request.endpoint == 'items.catalog' else '' }}"
+              href="{{ url_for('items.catalog') }}"
+            >
+              <img
+                src="{{ url_for('static', filename='images/icons/category.png') }}"
+                alt=""
+              />
+              Каталог
+            </a>
+
+            <a
+              class="{{ 'active' if request.endpoint == 'items.mine' else '' }}"
+              href="{{ url_for('items.mine') }}"
+            >
+              <img
+                src="{{ url_for('static', filename='images/icons/checklist.png') }}"
+                alt=""
+              />
+              Мої речі
+            </a>
+
+            <a
+              class="{{ 'active' if request.blueprint == 'exchanges' else '' }}"
+              href="{{ url_for('exchanges.index') }}"
+            >
+              <img
+                src="{{ url_for('static', filename='images/icons/deal.png') }}"
+                alt=""
+              />
+              Обміни {% if incoming_count is defined and incoming_count %}
+              <b class="nav-badge">{{ incoming_count }}</b>
+              {% endif %}
+            </a>
+
+            <a
+              class="{{ 'active' if request.blueprint == 'messages' else '' }}"
+              href="{{ url_for('messages.index') }}"
+            >
+              <img
+                src="{{ url_for('static', filename='images/icons/conversation.png') }}"
+                alt=""
+              />
+              Повідомлення
+            </a>
+        </nav>
+        <div class="side-bottom">
+          <a href="{{ url_for('main.profile') }}">
+            <img
+              src="{{url_for('static', filename='images/icons/user.png')}}"
+              alt="Профіль ваш"
+            />
+            Профіль
+          </a>
+
+          <a href="{{ url_for('logout') }}">
+            <img
+              src="{{ url_for('static', filename='images/icons/exit.png') }}"
+              alt="Вийти"
+            />
+            Вийти
+          </a>
+        </div>
+      </aside>
+      <main class="main-area">
+        <header class="topbar">
+          <form
+            class="global-search"
+            action="{{ url_for('items.catalog') }}"
+            method="get"
+          >
+            <span>⌕</span><input name="q" placeholder="Пошук речей..." />
+          </form>
+          <div class="top-actions">
+            <div class="notification-wrap">
+              <button
+                class="icon-button"
+                id="notificationButton"
+                type="button"
+                aria-label="Сповіщення"
+              >
+                <img
+                  src="{{ url_for('static', filename='images/icons/mail.png') }}"
+                  alt="SMS"
+                />
+                <i></i>
+              </button>
+              <div class="notification-menu" id="notificationMenu">
+                <b>Сповіщення</b>
+                {% if notifications %} {% for note in notifications %}
+                <a
+                  href="{{ url_for('exchanges.index') }}"
+                  class="notification-row"
+                >
+                  <span class="notification-icon">⇄</span>
+                  <span
+                    ><strong>Нова заявка на обмін</strong
+                    ><small
+                      >{{ note.sender_name }} · {{ note.item_title }}</small
+                    ></span
+                  >
+                </a>
+                {% endfor %} {% else %}
+                <p class="muted small">Поки немає нових сповіщень.</p>
+                {% endif %}
+                <a
+                  class="all-notifications"
+                  href="{{ url_for('exchanges.index') }}"
+                  >Усі обміни →</a
+                >
+              </div>
+            </div>
+            <div class="top-profile">
+              <span class="avatar">{{ session.get('user_name', 'К')[0] }}</span
+              ><b>{{ session.get('user_name') }}</b>
+            </div>
+          </div>
+        </header>
+        <section class="page-content">
+          {% with messages = get_flashed_messages(with_categories=true) %} {% if
+          messages %}{% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}{% endif %} {% endwith %} {% block content %}{% endblock
+          %}
+        </section>
+      </main>
+    </div>
+    {% else %}
+    <main class="auth-layout">
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %}{% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}{% endif %} {% endwith %} {% block auth_content %}{% endblock
+      %}
+    </main>
+    {% endif %}
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  </body>
+</html>

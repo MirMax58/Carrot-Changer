@@ -1,0 +1,18 @@
+{# Форма нової пропозиції: вибір власного товару та коментар для власника. #}
+{% extends "base.html" %}
+{% block title %}Запропонувати обмін — Carrot Changer{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="overline">НОВА ПРОПОЗИЦІЯ</p><h1>Запропонувати обмін</h1><p class="subheading">Обери одну зі своїх речей для обміну.</p></div>
+<div class="white-panel exchange-form-panel">
+  <div class="exchange-preview">
+    <div>{% if target.image_path %}<img class="exchange-item-thumb" src="{{ url_for('static', filename=target.image_path) }}" alt="">{% else %}<span class="big-emoji">📦</span>{% endif %}<b>{{ target.title }}</b><small>Ти хочеш отримати</small></div>
+    <span class="exchange-symbol">⇄</span><div><span class="big-emoji">🎁</span><b>Твоя річ</b><small>Ти пропонуєш</small></div>
+  </div>
+  <form method="post" class="form-stack">
+    <label>Обери свою річ<select name="offered_item_id" required><option value="">Мої доступні речі</option>{% for item in mine %}<option value="{{ item.item_id }}">{{ item.title }}</option>{% endfor %}</select></label>
+    <label>Повідомлення власнику<textarea name="exchange_comment" rows="3" placeholder="Привіт! Пропоную такий обмін..."></textarea></label>
+    {% if not mine %}<p class="form-hint">Спочатку додай доступну річ у розділі «Мої речі».</p>{% endif %}
+    <button class="yellow-button full" {% if not mine %}disabled{% endif %}>Надіслати пропозицію →</button>
+  </form>
+</div>
+{% endblock %}

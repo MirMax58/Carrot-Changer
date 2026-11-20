@@ -1,0 +1,34 @@
+{# Сторінка обмінів: заявки, статуси та підтвердження завершення. #}
+{% extends "base.html" %}
+{% block title %}Обміни — Carrot Changer{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="overline">ТВОЯ АКТИВНІСТЬ</p><h1>Обміни</h1><p class="subheading">Керуй пропозиціями та підтверджуй завершення угод.</p></div>
+<div class="exchange-tabs"><button class="tab-button active" data-filter="all">Усі</button><button class="tab-button" data-filter="incoming">Вхідні</button><button class="tab-button" data-filter="outgoing">Вихідні</button></div>
+<div class="exchange-list">
+{% for row in requests %}
+<article class="exchange-card" data-direction="{{ 'outgoing' if row.sender_id == session.user_id else 'incoming' }}">
+  <div class="exchange-card-top"><div><b>{% if row.sender_id == session.user_id %}Ти пропонуєш обмін{% else %}{{ row.sender_name }} пропонує обмін{% endif %}</b><small>{{ row.created_at.strftime('%d.%m.%Y') if row.created_at else '' }}</small></div><span class="status-pill status-{{ row.deal_status or row.status }}">{{ row.deal_status or row.status }}</span></div>
+  <div class="exchange-pair">
+    <div>{% if row.offered_image %}<img class="exchange-item-thumb" src="{{ url_for('static', filename=row.offered_image) }}" alt="">{% else %}<span class="big-emoji">🎁</span>{% endif %}<b>{{ row.offered_title or 'Запропонована річ' }}</b><small>{% if row.sender_id == session.user_id %}Твоя річ{% else %}Річ від {{ row.sender_name }}{% endif %}</small></div>
+    <span class="exchange-symbol">⇄</span>
+    <div>{% if row.requested_image %}<img class="exchange-item-thumb" src="{{ url_for('static', filename=row.requested_image) }}" alt="">{% else %}<span class="big-emoji">📦</span>{% endif %}<b>{{ row.requested_title }}</b><small>{% if row.receiver_id == session.user_id %}Твоя річ{% else %}Річ від {{ row.receiver_name }}{% endif %}</small></div>
+  </div>
+  <div class="exchange-card-bottom"><span class="muted small">{% if row.sender_id == session.user_id %}Отримувач: {{ row.receiver_name }}{% else %}Відправник: {{ row.sender_name }}{% endif %}</span><div class="action-row">
+    {% if row.receiver_id == session.user_id and row.status == 'pending' %}
+    <form method="post" action="{{ url_for('exchanges.respond', request_id=row.request_id) }}"><input type="hidden" name="action" value="accept"><button class="small-yellow">Прийняти</button></form>
+    <form method="post" action="{{ url_for('exchanges.respond', request_id=row.request_id) }}"><input type="hidden" name="action" value="reject"><button class="small-outline">Відхилити</button></form>
+    {% endif %}
+    {% if row.deal_status == 'in_progress' %}
+      {% if (row.sender_id == session.user_id and not row.sender_confirmed) or (row.receiver_id == session.user_id and not row.receiver_confirmed) %}
+      <form method="post" action="{{ url_for('exchanges.confirm', request_id=row.request_id) }}"><button class="small-yellow">Підтвердити обмін</button></form>
+      {% else %}<span class="muted small">Твоє підтвердження збережено</span>{% endif %}
+      <span class="muted small">{% if row.sender_confirmed %}Відправник підтвердив{% else %}Очікуємо відправника{% endif %} · {% if row.receiver_confirmed %}Отримувач підтвердив{% else %}Очікуємо отримувача{% endif %}</span>
+    {% elif row.deal_status == 'completed' %}<span class="status-pill status-completed">Обмін завершено</span>{% endif %}
+    <a class="small-outline" href="{{ url_for('messages.thread', request_id=row.request_id) }}">Повідомлення</a>
+  </div></div>
+</article>
+{% else %}
+<div class="empty-box"><span>⇄</span><h3>Поки немає обмінів</h3><p>Коли ти надішлеш або отримаєш пропозицію, вона з'явиться тут.</p><a class="yellow-button" href="{{ url_for('items.catalog') }}">Перейти до каталогу</a></div>
+{% endfor %}
+</div>
+{% endblock %}

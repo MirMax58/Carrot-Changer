@@ -1,0 +1,4 @@
+# Мінімальні Python-залежності для запуску Flask-застосунку.
+Flask
+psycopg2-binary
+python-dotenv

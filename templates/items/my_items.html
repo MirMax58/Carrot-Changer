@@ -1,0 +1,34 @@
+{# Особиста колекція: форма додавання товару та список власних речей. #}
+{% extends "base.html" %}
+{% block title %}Мої речі — Carrot Changer{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="overline">ТВОЯ КОЛЕКЦІЯ</p><h1>Мої речі</h1><p class="subheading">Додавай речі, якими хочеш обмінятися.</p></div></div>
+<div class="two-column">
+  <section class="white-panel">
+    <div class="panel-heading"><span class="panel-icon">＋</span><div><h2>Додати річ</h2><p>Заповни коротку інформацію.</p></div></div>
+    <form method="post" class="form-stack" enctype="multipart/form-data">
+      <label>Назва<input name="title" required maxlength="150" placeholder="Наприклад, Худі Nike"></label>
+      <label>Категорія<select name="category_id" required><option value="">Обери категорію</option>{% for c in categories %}<option value="{{ c.category_id }}">{{ c.category_name }}</option>{% endfor %}</select></label>
+      <label>Колір<input name="color" placeholder="Наприклад, чорний"></label>
+      <label>Опис<textarea name="description" rows="3" placeholder="Стан речі та деталі..."></textarea></label>
+      <label>Фотографія товару<input type="file" name="image" accept="image/png,image/jpeg,image/webp"><small>PNG, JPG або WEBP. Максимум 5 МБ.</small></label>
+      <button class="yellow-button full">Додати річ →</button>
+    </form>
+  </section>
+
+  <section class="white-panel">
+    <div class="panel-heading"><span class="panel-icon">▢</span><div><h2>Моя колекція</h2><p>{{ items|length }} речей у профілі.</p></div></div>
+    {% for item in items %}
+    <div class="my-item-row">
+      {% if item.image_path %}<img class="my-item-image" src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.title }}">{% else %}<div class="my-item-emoji">📦</div>{% endif %}
+      <div><b>{{ item.title }}</b><small>{{ item.category_name }} · {% if item.is_available %}Доступна{% else %}Тимчасово недоступна{% endif %}</small></div>
+      {% if item.is_available %}
+      <form method="post" action="{{ url_for('items.delete', item_id=item.item_id) }}" onsubmit="return confirm('Прибрати цю річ з платформи? Історія обмінів збережеться.');"><button class="delete-button">Видалити</button></form>
+      {% else %}<span class="muted small">В обміні</span>{% endif %}
+    </div>
+    {% else %}
+    <div class="empty-box small-empty"><span>📦</span><p>Ти ще не додав речей.</p></div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

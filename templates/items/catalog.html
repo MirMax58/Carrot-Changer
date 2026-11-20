@@ -1,0 +1,56 @@
+{# Каталог: пошук, фільтр категорій і картки доступних товарів. #}
+{% extends "base.html" %}
+{% block title %}Каталог — Carrot Changer{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="overline">ЗНАХОДЬ НОВЕ</p>
+    <h1>Каталог речей</h1>
+    <p class="subheading">Обирай речі та пропонуй обмін.</p>
+  </div>
+</div>
+
+<form class="filter-bar" method="get">
+  <input name="q" value="{{ search }}" placeholder="Пошук речей...">
+  <select name="category">
+    <option value="">Усі категорії</option>
+    {% for c in categories %}
+    <option value="{{ c.category_id }}" {% if selected_category == c.category_id|string %}selected{% endif %}>
+      {{ c.category_name }}
+    </option>
+    {% endfor %}
+  </select>
+  <button class="yellow-button">Знайти</button>
+</form>
+
+{% if items %}
+<div class="item-grid catalog-grid">
+  {% for item in items %}
+  <article class="item-card">
+    <div class="item-picture picture-{{ loop.index0 % 4 }}">
+      {% if item.image_path %}
+      <img class="catalog-item-image" src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.title }}">
+      {% else %}
+      <span>{{ ['👕','🎧','📚','⚽'][loop.index0 % 4] }}</span>
+      {% endif %}
+      <small>{{ item.category_name }}</small>
+    </div>
+    <div class="item-card-body">
+      <h3>{{ item.title }}</h3>
+      <p>{{ item.owner_name }}{% if item.color %} · {{ item.color }}{% endif %}</p>
+      {% if item.user_id != current_user_id %}
+      <a class="exchange-button" href="{{ url_for('exchanges.create', item_id=item.item_id) }}">⇄ Запропонувати обмін</a>
+      {% else %}
+      <span class="own-item-label">Твоя річ</span>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-box">
+  <span>🔎</span><h3>Нічого не знайдено</h3>
+  <p>Спробуй змінити пошуковий запит або категорію.</p>
+</div>
+{% endif %}
+{% endblock %}

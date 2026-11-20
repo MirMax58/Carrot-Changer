@@ -1,0 +1,7 @@
+{# Форма створення нового облікового запису. #}
+{% extends "base.html" %}
+{% block title %}Реєстрація — Carrot Changer{% endblock %}
+{% block auth_content %}
+<div class="auth-card"><a class="brand auth-brand" href="/"><span class="brand-carrot">🥕</span><span>Carrot<br>Changer</span></a><p class="overline">СТВОРИ СВІЙ ПРОФІЛЬ</p><h1>Реєстрація</h1><p class="muted">Приєднуйся до спільноти обміну речами.</p>
+<form method="post" class="form-stack"><label>Ім’я та прізвище<input name="full_name" required></label><label>Email<input type="email" name="email" required></label><label>Телефон <span class="muted">(необов’язково)</span><input name="phone"></label><label>Пароль<input type="password" name="password" minlength="6" required></label><button class="yellow-button full">Створити акаунт →</button></form><p class="auth-bottom">Вже маєш акаунт? <a href="{{ url_for('auth.login') }}">Увійти</a></p></div>
+{% endblock %}

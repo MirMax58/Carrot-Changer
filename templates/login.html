@@ -1,0 +1,7 @@
+{# Форма входу користувача. #}
+{% extends "base.html" %}
+{% block title %}Вхід — Carrot Changer{% endblock %}
+{% block auth_content %}
+<div class="auth-card"><a class="brand auth-brand" href="/"><span class="brand-carrot">🥕</span><span>Carrot<br>Changer</span></a><p class="overline">РАДІ БАЧИТИ ТЕБЕ</p><h1>Увійти в акаунт</h1><p class="muted">Продовжуй знаходити речі для обміну.</p>
+<form method="post" class="form-stack"><label>Email<input type="email" name="email" required placeholder="name@example.com"></label><label>Пароль<input type="password" name="password" required placeholder="Твій пароль"></label><button class="yellow-button full">Увійти →</button></form><p class="auth-bottom">Ще немає акаунта? <a href="{{ url_for('auth.register') }}">Зареєструватися</a></p></div>
+{% endblock %}

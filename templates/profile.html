@@ -1,0 +1,7 @@
+{# Персональні дані поточного користувача. #}
+{% extends "base.html" %}
+{% block title %}Профіль — Carrot Changer{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="overline">ТВІЙ ПРОФІЛЬ</p><h1>Особистий кабінет</h1><p class="subheading">Інформація про твій акаунт.</p></div>
+<section class="white-panel" style="max-width:650px"><div class="profile-top"><div class="profile-avatar">{{ user.full_name[0] }}</div><div><h3>{{ user.full_name }}</h3><p>{{ user.email }}</p></div></div><div class="my-item-row"><b>Телефон</b><span class="muted">{{ user.phone or 'Не вказано' }}</span></div><div class="my-item-row"><b>Дата реєстрації</b><span class="muted">{{ user.created_at.strftime('%d.%m.%Y') if user.created_at else '—' }}</span></div></section>
+{% endblock %}

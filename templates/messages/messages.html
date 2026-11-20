@@ -1,0 +1,8 @@
+{# Список діалогів і повідомлення в межах заявки. #}
+{% extends "base.html" %}
+{% block title %}Повідомлення — Carrot Changer{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="overline">СПІЛКУВАННЯ</p><h1>Повідомлення</h1><p class="subheading">Обговорюй деталі обміну з іншими користувачами.</p></div>
+<div class="chat-layout"><aside class="chat-list">{% for chat in chats %}<a class="chat-link {% if selected and selected.request_id == chat.request_id %}selected{% endif %}" href="{{ url_for('messages.thread', request_id=chat.request_id) }}"><b>{{ chat.other_name }}</b><small>{{ chat.item_title }}</small><span>{{ chat.last_message or 'Почни розмову' }}</span></a>{% else %}<p class="muted small">Діалогів поки немає.</p>{% endfor %}</aside>
+<section class="chat-window">{% if selected %}<div class="chat-header"><b>{{ selected.other_name }}</b><small>Обмін: {{ selected.item_title }}</small></div><div class="chat-messages">{% for message in thread %}<div class="chat-message {% if message.sender_id == session.user_id %}mine{% endif %}"><p>{{ message.message_text }}</p><small>{{ message.full_name }} · {{ message.sent_at.strftime('%H:%M %d.%m') if message.sent_at else '' }}</small></div>{% else %}<p class="muted small">Напиши перше повідомлення.</p>{% endfor %}</div><form method="post" class="chat-form"><input name="message_text" placeholder="Напиши повідомлення..." required><button class="yellow-button">Надіслати</button></form>{% else %}<div class="empty-box"><span>💬</span><h3>Обери діалог</h3><p>Твої розмови щодо обмінів будуть тут.</p></div>{% endif %}</section></div>
+{% endblock %}
